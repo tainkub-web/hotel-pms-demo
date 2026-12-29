@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Servicedd Smart Hotel PMS — ระบบบริหารจัดการโรงแรม (Demo)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+  :root {
+    --bg: #f6f4f0;
+    --bg-gradient: radial-gradient(circle at top right, #fef3c7 0%, #f6f4f0 42%, #ecfdf5 100%);
+    --surface: #ffffff;
+    --surface-soft: #fafaf9;
+    --border: #e7e5e4;
+    --text: #1c1917;
+    --muted: #78716c;
+    --navy: #0f292e;
+    --teal: #0d9488;
+    --teal-dark: #0f766e;
+    --teal-soft: #ccfbf1;
+    --gold: #d97706;
+    --gold-light: #fef3c7;
+    --green: #059669;
+    --green-bg: #d1fae5;
+    --amber: #d97706;
+    --amber-bg: #fef3c7;
+    --blue: #0284c7;
+    --blue-bg: #e0f2fe;
+    --red: #e11d48;
+    --red-bg: #ffe4e6;
+    --purple: #7c3aed;
+    --purple-bg: #ede9fe;
+    --shadow-sm: 0 2px 8px rgba(15, 41, 46, 0.05);
+    --shadow-md: 0 10px 25px -5px rgba(15, 41, 46, 0.08), 0 4px 10px -2px rgba(15, 41, 46, 0.04);
+    --shadow-lg: 0 20px 35px -10px rgba(15, 41, 46, 0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Plus Jakarta Sans", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-gradient);
+    background-attachment: fixed;
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Animations */
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-6px) rotate(2deg); }
+  }
+  @keyframes pulseDot {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+  @keyframes pulseAlert {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @keyframes growBar {
+    from { transform: scaleY(0); opacity: 0.3; }
+    to { transform: scaleY(1); opacity: 1; }
+  }
+
+  /* Header & Navigation */
+  header {
+    background: rgba(15, 41, 46, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #fff;
+    padding: 12px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 8px 24px rgba(15, 41, 46, 0.18);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 20px;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
+    animation: floatSlow 4s ease-in-out infinite;
+  }
+  .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
+  .brand span { font-size: 11px; color: #a7f3d0; display: block; font-weight: 500; }
+
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 4px; gap: 4px;
+  }
+  .nav-btn {
+    border: none; background: transparent; color: #e7e5e4;
+    padding: 8px 13px; border-radius: 9px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); white-space: nowrap;
+  }
+  .nav-btn.active {
+    background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
+    color: var(--navy);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    transform: translateY(-1px);
+  }
+  .nav-btn:hover:not(.active) { background: rgba(255,255,255,0.16); color: #fff; }
+
+  .header-right { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #e7e5e4; }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #a7f3d0; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #34d399;
+    animation: pulseDot 2s infinite;
+  }
+  .btn-reset {
+    background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22);
+    padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-reset:hover { background: rgba(255,255,255,0.25); transform: translateY(-1px); }
+
+  /* Hero Banner — Warm Tropical Boutique Resort Feel */
+  .hotel-hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(125deg, #0f766e 0%, #115e59 45%, #0f292e 100%);
+    color: #fff; border-radius: 20px; padding: 26px 28px; margin-bottom: 22px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px;
+    box-shadow: var(--shadow-lg);
+    animation: fadeSlideUp 0.45s ease-out;
+  }
+  .hotel-hero::before {
+    content: ""; position: absolute; right: -40px; top: -60px;
+    width: 280px; height: 280px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(251, 191, 36, 0.28) 0%, rgba(251, 191, 36, 0) 70%);
+    pointer-events: none;
+  }
+  .hotel-hero::after {
+    content: "🏨"; position: absolute; right: 24px; bottom: -10px;
+    font-size: 96px; opacity: 0.08; pointer-events: none;
+    animation: floatSlow 6s ease-in-out infinite;
+  }
+  .hero-info { position: relative; z-index: 1; }
+  .hero-info h2 { font-size: 22px; font-weight: 800; margin-bottom: 5px; letter-spacing: -0.3px; }
+  .hero-info p { font-size: 13px; color: #ccfbf1; }
+  .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .hero-badge {
+    font-size: 11.5px; font-weight: 600; padding: 5px 12px; border-radius: 99px;
+    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);
+    backdrop-filter: blur(4px); transition: all 0.2s;
+  }
+  .hero-badge:hover { background: rgba(255,255,255,0.25); transform: translateY(-2px); }
+  .hero-promo-card {
+    position: relative; z-index: 1;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(253, 230, 138, 0.45);
+    border-radius: 14px; padding: 12px 18px; text-align: right;
+    backdrop-filter: blur(6px);
+  }
+
+  main { max-width: 1440px; margin: 0 auto; padding: 22px; }
+  .view-section { display: none; }
+  .view-section.active { display: block; animation: fadeSlideUp 0.35s ease-out; }
+
+  /* Cards & KPIs */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px; box-shadow: var(--shadow-sm);
+    margin-bottom: 18px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .card:hover { box-shadow: var(--shadow-md); }
+
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+    gap: 16px; margin-bottom: 20px;
+  }
+  .kpi-card {
+    position: relative; overflow: hidden; margin-bottom: 0;
+    border-top: 4px solid var(--teal);
+  }
+  .kpi-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+  .kpi-card.k-occ { border-top-color: #0284c7; }
+  .kpi-card.k-room { border-top-color: #059669; }
+  .kpi-card.k-extra { border-top-color: #7c3aed; }
+  .kpi-card.k-total { border-top-color: #d97706; background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%); }
+  .kpi-icon-bg {
+    position: absolute; right: 14px; top: 14px;
+    width: 42px; height: 42px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .k-occ .kpi-icon-bg { background: #e0f2fe; }
+  .k-room .kpi-icon-bg { background: #d1fae5; }
+  .k-extra .kpi-icon-bg { background: #ede9fe; }
+  .k-total .kpi-icon-bg { background: #fef3c7; }
+
+  .kpi-title { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-bottom: 6px; padding-right: 48px; }
+  .kpi-value { font-size: 28px; font-weight: 800; color: var(--navy); letter-spacing: -0.5px; }
+  .kpi-sub { font-size: 11.5px; color: var(--green); margin-top: 6px; font-weight: 600; }
+  .kpi-sub.warn { color: var(--amber); }
+
+  .grid-2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }
+  .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 960px) { .grid-2, .grid-equal { grid-template-columns: 1fr; } }
+
+  .section-title {
+    font-size: 15.5px; font-weight: 700; margin-bottom: 14px; color: var(--navy);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  }
+
+  /* Alerts */
+  .alert-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 14px; border-radius: 12px; margin-bottom: 10px; font-size: 12.5px;
+    transition: transform 0.2s ease;
+  }
+  .alert-item:hover { transform: translateX(4px); }
+  .alert-red { background: var(--red-bg); color: #9f1239; border: 1px solid #fecdd3; }
+  .alert-red span:first-child { display: inline-block; animation: pulseAlert 1.8s infinite; }
+  .alert-amber { background: var(--amber-bg); color: #92400e; border: 1px solid #fde68a; }
+  .alert-blue { background: var(--blue-bg); color: #075985; border: 1px solid #bae6fd; }
+
+  /* Bar Chart */
+  .bar-chart { display: flex; align-items: flex-end; gap: 14px; height: 175px; padding: 18px 8px 6px; border-bottom: 2px solid var(--border); }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .bar {
+    width: 100%; max-width: 48px;
+    background: linear-gradient(180deg, #14b8a6 0%, #0f766e 100%);
+    border-radius: 8px 8px 2px 2px;
+    transform-origin: bottom;
+    animation: growBar 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    transition: filter 0.2s, transform 0.2s;
+  }
+  .bar:hover { filter: brightness(1.1); transform: scaleX(1.06); }
+  .bar-val { font-size: 11.5px; font-weight: 700; color: var(--navy); }
+  .bar-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+  /* Progress Bars */
+  .progress-row { margin-bottom: 12px; }
+  .progress-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 5px; font-weight: 600; }
+  .progress-track { width: 100%; height: 10px; background: #e7e5e4; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+
+  /* Operations Layout */
+  .ops-layout { display: grid; grid-template-columns: 1fr 335px; gap: 18px; align-items: start; }
+  @media (max-width: 1100px) { .ops-layout { grid-template-columns: 1fr; } }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; margin-bottom: 14px; font-weight: 600; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 12px; height: 12px; border-radius: 4px; }
+
+  .floor-block { margin-bottom: 18px; }
+  .floor-label { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+  .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 9px; }
+  .room-card {
+    border-radius: 12px; padding: 10px; cursor: pointer; border: 2px solid transparent;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); font-size: 11px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .room-card:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+  .room-num { font-size: 14.5px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+  .room-type { font-size: 10px; padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,0.88); font-weight: 700; }
+  .room-status { font-weight: 700; margin-top: 3px; }
+  .room-extra { font-size: 10px; font-weight: 700; color: var(--purple); margin-top: 2px; }
+  .room-guest { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.85; margin-top: 1px; }
+
+  .status-CLEAN { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+  .status-DIRTY { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+  .status-CLEANING { background: #f0f9ff; border-color: #7dd3fc; color: #075985; }
+  .status-OOO { background: #fff1f2; border-color: #fda4af; color: #9f1239; }
+
+  /* Mobile Phone Frame */
+  .phone-frame {
+    background: #1c1917; border-radius: 30px; padding: 11px;
+    box-shadow: 0 18px 34px rgba(15,41,46,0.22); position: sticky; top: 86px;
+  }
+  .phone-screen { background: #fafaf9; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; max-height: 640px; }
+  .phone-header { background: linear-gradient(135deg, #0f766e, #0f292e); color: #fff; padding: 14px 16px; }
+  .phone-header h3 { font-size: 13.5px; font-weight: 700; }
+  .phone-header p { font-size: 11px; color: #ccfbf1; }
+  .phone-body { padding: 12px; overflow-y: auto; flex: 1; }
+  .task-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 11px;
+    padding: 11px; margin-bottom: 9px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    transition: transform 0.2s;
+  }
+  .task-card:hover { transform: translateY(-2px); }
+  .task-card.urgent { border-left: 4px solid var(--red); }
+  .task-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 12.5px; }
+  .task-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; }
+  .task-actions { display: flex; gap: 5px; margin-top: 8px; }
+
+  /* Service Catalog Grid */
+  .service-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .service-card {
+    background: #fafaf9; border: 1px solid var(--border); border-radius: 13px; padding: 14px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    transition: all 0.2s ease;
+  }
+  .service-card:hover { background: #fff; border-color: #99f6e4; transform: translateY(-3px); box-shadow: var(--shadow-md); }
+  .service-cat { font-size: 10px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 0.3px; }
+  .service-name { font-size: 13px; font-weight: 700; color: var(--navy); }
+  .service-price { font-size: 16px; font-weight: 800; color: var(--teal-dark); }
+
+  /* Room Type Showcase Cards */
+  .type-showcase { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .type-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+    box-shadow: var(--shadow-sm); transition: all 0.25s ease;
+  }
+  .type-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+  .type-visual { height: 106px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
+  .type-visual.std { background: linear-gradient(135deg, #334155, #0d9488); }
+  .type-visual.dlx { background: linear-gradient(135deg, #0369a1, #06b6d4); }
+  .type-visual.suite { background: linear-gradient(135deg, #92400e, #f59e0b); }
+  .type-visual.custom { background: linear-gradient(135deg, #5b21b6, #8b5cf6); }
+  .type-body { padding: 14px; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: #f5f5f4; color: #57534e; font-weight: 700; }
+  tr:hover td { background: #fafaf9; }
+
+  /* Buttons & Pills */
+  .btn {
+    border: none; border-radius: 9px; padding: 8px 14px; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  .btn:active { transform: translateY(0); }
+  .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 7px; }
+  .btn-teal { background: linear-gradient(135deg, #0d9488, #0f766e); color: #fff; }
+  .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+  .btn-blue { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; }
+  .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+  .btn-red { background: linear-gradient(135deg, #f43f5e, #e11d48); color: #fff; }
+  .btn-purple { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; }
+  .btn-gray { background: #e7e5e4; color: #44403c; }
+  .btn-outline { background: #fff; border: 1px solid #d6d3d1; color: var(--text); }
+
+  .pill { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+  .pill-green { background: var(--green-bg); color: var(--green); }
+  .pill-gray { background: #e7e5e4; color: #57534e; }
+  .pill-gold { background: var(--gold-light); color: var(--gold); }
+  .pill-purple { background: var(--purple-bg); color: var(--purple); }
+
+  /* Printable Receipt Preview */
+  .invoice-box {
+    background: #fff; border: 1px solid #d6d3d1; border-radius: 14px; padding: 28px;
+    max-width: 780px; margin: 0 auto; font-size: 13px; color: #1c1917; box-shadow: var(--shadow-sm);
+  }
+  .inv-head { display: flex; justify-content: space-between; border-bottom: 2px solid #0f292e; padding-bottom: 14px; margin-bottom: 16px; }
+  .inv-total-box { text-align: right; margin-top: 14px; font-size: 14px; }
+  .inv-sign { display: flex; justify-content: space-around; margin-top: 34px; text-align: center; font-size: 12px; }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15,41,46,0.55);
+    backdrop-filter: blur(4px);
+    z-index: 200; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; animation: fadeSlideUp 0.25s ease-out; }
+  .modal {
+    background: #fff; border-radius: 18px; max-width: 560px; width: 100%;
+    padding: 22px; box-shadow: 0 24px 48px rgba(0,0,0,0.22); max-height: 90vh; overflow-y: auto;
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .form-group { margin-bottom: 11px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 8px 11px; border: 1px solid #d6d3d1; border-radius: 8px; font-size: 13px; font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  #toast {
+    position: fixed; bottom: 22px; left: 22px; z-index: 300;
+    background: var(--navy); color: #fff; padding: 12px 18px; border-radius: 12px;
+    font-size: 12.5px; font-weight: 600; box-shadow: 0 12px 28px rgba(15,41,46,0.28);
+    transform: translateY(100px); opacity: 0; transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    border-left: 4px solid #34d399;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  @media print {
+    header, .hotel-hero, .no-print, .nav-tabs, #toast { display: none !important; }
+    body { background: #fff; }
+    main { padding: 0; max-width: 100%; }
+    .invoice-box { border: none; padding: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">S</div>
+    <div>
+      <h1>Demo Resort & Hotel</h1>
+      <span>ระบบบริหารจัดการโรงแรมครบวงจร (เวอร์ชันนำเสนอ)</span>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-btn active" onclick="switchView('owner')">👑 เจ้าของโรงแรม</button>
+    <button class="nav-btn" onclick="switchView('ops')">🖥️ หน้างาน & แม่บ้าน</button>
+    <button class="nav-btn" onclick="switchView('services')">🧾 ค่าใช้จ่ายเสริม & ทัวร์</button>
+    <button class="nav-btn" onclick="switchView('docs')">📄 เอกสาร, บิล & บัญชี</button>
+    <button class="nav-btn" onclick="switchView('rooms')">🛏️ ห้องพัก & ประเภท</button>
+    <button class="nav-btn" onclick="switchView('pricing')">🏷️ ราคา & โปรโมชั่น</button>
+  </div>
+  <div class="header-right">
+    <span class="live-pill"><span class="live-dot"></span>Live Demo</span><span>29 ธ.ค. 2026</span>
+    <button class="btn-reset" onclick="resetDemo()">รีเซ็ตข้อมูล</button>
+  </div>
+</header>
+
+<main>
+  <div class="hotel-hero">
+    <div class="hero-info">
+      <h2>ตัวอย่างโรงแรม (Demo Resort & Hotel)</h2>
+      <p>📍 99/9 ถนนตัวอย่าง ต.เมือง อ.เมือง จ.ชุมพร 86000 • ☎ 0XX-XXX-XXXX • contact@example-hotel.com</p>
+      <div class="hero-badges">
+        <span class="hero-badge">🚗 ที่จอดรถฟรี</span>
+        <span class="hero-badge">🍳 บริการอาหารเช้า</span>
+        <span class="hero-badge">🚤 แพ็กเกจทัวร์ดำน้ำ / เที่ยวเกาะ (เต็มวัน) / เกาะเต่า</span>
+        <span class="hero-badge">🚐 บริการเรียกรถรับ-ส่ง</span>
+        <span class="hero-badge">📋 รองรับ ตม.30 / ร.ร.3-4 / ใบกำกับภาษี</span>
+      </div>
+    </div>
+    <div class="hero-promo-card">
+      <div style="font-size:11px;color:#ccfbf1;font-weight:600;">✨ โปรโมชั่นที่เปิดใช้งานอยู่</div>
+      <div id="hero-promo-badge" style="font-size:15px;font-weight:800;color:#fde68a;margin-top:3px;">-</div>
+    </div>
+  </div>
+
+  <!-- 1. OWNER DASHBOARD -->
+  <section id="view-owner" class="view-section active">
+    <div class="kpi-grid">
+      <div class="card kpi-card k-occ">
+        <div class="kpi-icon-bg">🛏️</div>
+        <div class="kpi-title">อัตราการเข้าพักวันนี้</div>
+        <div class="kpi-value" id="owner-occ">0%</div>
+        <div class="kpi-sub" id="owner-occ-sub">-</div>
+      </div>
+      <div class="card kpi-card k-room">
+        <div class="kpi-icon-bg">🏨</div>
+        <div class="kpi-title">รายได้ห้องพักวันนี้</div>
+        <div class="kpi-value" id="owner-rev-room">฿0</div>
+        <div class="kpi-sub">คำนวณจากราคาขายจริง + โปรโมชั่น</div>
+      </div>
+      <div class="card kpi-card k-extra">
+        <div class="kpi-icon-bg">🚤</div>
+        <div class="kpi-title">รายได้เสริมวันนี้ (อาหาร/ทัวร์/รถ)</div>
+        <div class="kpi-value" style="color:var(--purple);" id="owner-rev-extra">฿0</div>
+        <div class="kpi-sub" id="owner-extra-count">0 รายการ</div>
+      </div>
+      <div class="card kpi-card k-total">
+        <div class="kpi-icon-bg">💰</div>
+        <div class="kpi-title">รายได้รวมทั้งหมดวันนี้</div>
+        <div class="kpi-value" style="color:var(--teal-dark);" id="owner-rev-total">฿0</div>
+        <div class="kpi-sub warn" id="owner-ooo-badge">ห้องปิดซ่อม: 0 ห้อง</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title">
+          <span>📈 แนวโน้มรายได้รวมย้อนหลัง 7 วัน (บาท)</span>
+          <span style="font-size:11px;color:var(--muted);">รวมค่าห้องพัก + ค่าบริการเสริม</span>
+        </div>
+        <div class="bar-chart">
+          <div class="bar-col"><span class="bar-val">12.5k</span><div class="bar" style="height:56%;"></div><span class="bar-label">23 ธ.ค.</span></div>
+          <div class="bar-col"><span class="bar-val">14.2k</span><div class="bar" style="height:64%;"></div><span class="bar-label">24 ธ.ค.</span></div>
+          <div class="bar-col"><span class="bar-val">17.8k</span><div class="bar" style="height:79%;"></div><span class="bar-label">25 ธ.ค.</span></div>
+          <div class="bar-col"><span class="bar-val">20.4k</span><div class="bar" style="height:90%;background:var(--blue);"></div><span class="bar-label">26 ธ.ค.</span></div>
+          <div class="bar-col"><span class="bar-val">21.9k</span><div class="bar" style="height:96%;background:var(--blue);"></div><span class="bar-label">27 ธ.ค.</span></div>
+          <div class="bar-col"><span class="bar-val">15.4k</span><div class="bar" style="height:69%;"></div><span class="bar-label">28 ธ.ค.</span></div>
+          <div class="bar-col"><span class="bar-val" id="chart-today-val">18k</span><div class="bar" style="height:82%;background:var(--green);"></div><span class="bar-label">วันนี้</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title"><span>🚨 สิ่งที่เจ้าของต้องทราบ (แจ้งเตือนสด)</span></div>
+        <div id="owner-alerts"></div>
+      </div>
+    </div>
+
+    <div class="grid-equal">
+      <div class="card">
+        <div class="section-title"><span>📊 สัดส่วนช่องทางการจอง</span></div>
+        <div class="progress-row">
+          <div class="progress-head"><span>จองตรง / โทร / หน้าเคาน์เตอร์ (ไม่มีค่าคอม)</span><span>52%</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:52%;background:var(--green);"></div></div>
+        </div>
+        <div class="progress-row">
+          <div class="progress-head"><span>Agoda (หักค่าคอม ~18%)</span><span>30%</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:30%;background:var(--blue);"></div></div>
+        </div>
+        <div class="progress-row">
+          <div class="progress-head"><span>Booking.com (หักค่าคอม ~15%)</span><span>18%</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:18%;background:var(--purple);"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title"><span>💡 สรุปรายได้เสริมตามหมวดหมู่</span></div>
+        <div id="owner-extra-breakdown" style="font-size:12px;color:#334155;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. OPERATIONS VIEW -->
+  <section id="view-ops" class="view-section">
+    <div class="kpi-grid" style="grid-template-columns: repeat(4, 1fr);">
+      <div class="card"><div class="kpi-title">รอเช็กอินวันนี้</div><div class="kpi-value" style="color:var(--blue);" id="op-arr">0</div></div>
+      <div class="card"><div class="kpi-title">สะอาดพร้อมขาย</div><div class="kpi-value" style="color:var(--green);" id="op-clean">0</div></div>
+      <div class="card"><div class="kpi-title">รอทำความสะอาด</div><div class="kpi-value" style="color:var(--amber);" id="op-dirty">0</div></div>
+      <div class="card"><div class="kpi-title">ปิดซ่อมชั่วคราว</div><div class="kpi-value" style="color:var(--red);" id="op-ooo">0</div></div>
+    </div>
+
+    <div class="ops-layout">
+      <div class="card">
+        <div class="section-title">
+          <span id="rack-title">🏨 ผังสถานะห้องพัก</span>
+          <span style="font-size:11px;color:var(--muted);">คลิกที่ห้องเพื่อเช็กอิน / เพิ่มค่าใช้จ่าย / บันทึก ตม.30</span>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><span class="dot" style="background:#86efac;"></span> สะอาดพร้อมเข้า</div>
+          <div class="legend-item"><span class="dot" style="background:#fcd34d;"></span> รอทำความสะอาด</div>
+          <div class="legend-item"><span class="dot" style="background:#7dd3fc;"></span> กำลังทำ</div>
+          <div class="legend-item"><span class="dot" style="background:#fca5a5;"></span> ปิดซ่อมชั่วคราว</div>
+        </div>
+        <div id="room-rack"></div>
+      </div>
+
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="phone-header">
+            <h3>📱 มือถือแม่บ้าน (Housekeeping)</h3>
+            <p>กดเปลี่ยนสถานะ → หน้าเคาน์เตอร์ & เจ้าของอัปเดตทันที</p>
+          </div>
+          <div class="phone-body" id="hk-tasks"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. EXTRA SERVICES & FOLIO CHARGES -->
+  <section id="view-services" class="view-section">
+    <div class="card">
+      <div class="section-title">
+        <span>➕ บันทึกค่าใช้จ่ายเสริมเข้าห้องพัก (อาหาร / เครื่องดื่ม / ทัวร์ / เรียกรถ / ค่าปรับ)</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-teal" onclick="openCatalogModal()">+ เพิ่มรายการบริการใหม่</button>
+          <button class="btn btn-purple" onclick="openAddChargeModal()">+ ลงบิลห้องแบบกำหนดเอง</button>
+        </div>
+      </div>
+      <div class="service-grid" id="service-catalog-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>📋 รายการค่าใช้จ่ายเสริมทั้งหมดของแขก</span>
+        <span style="font-size:12px;color:var(--teal);font-weight:700;" id="folio-grand-total">รวมทั้งหมด: ฿0</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>วันที่/เวลา</th>
+              <th>ห้อง</th>
+              <th>หมวดหมู่</th>
+              <th>รายการ</th>
+              <th>จำนวน</th>
+              <th>รวมเงิน (บาท)</th>
+              <th>หมายเหตุ</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="charges-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. DOCUMENTS, RECEIPTS & ACCOUNTING -->
+  <section id="view-docs" class="view-section">
+    <div class="card no-print">
+      <div class="section-title">
+        <span>📄 เอกสาร, ใบเสร็จรับเงิน / ใบกำกับภาษี และส่งออกบัญชี (Google Sheets)</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-teal" onclick="exportCSV('stays')">📥 ส่งออกข้อมูลเข้าพัก (CSV → Google Sheets)</button>
+          <button class="btn btn-blue" onclick="exportCSV('charges')">📥 ส่งออกรายได้เสริม (CSV → Google Sheets)</button>
+          <button class="btn btn-gold" onclick="window.print()">🖨️ พิมพ์ใบเสร็จ / บันทึก PDF</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:10px;">
+        <div class="form-group" style="margin:0;min-width:200px;">
+          <label>เลือกห้องพักเพื่อออกใบเสร็จ/ใบกำกับภาษี</label>
+          <select id="doc-room-select" onchange="renderInvoice()"></select>
+        </div>
+        <div class="form-group" style="margin:0;min-width:220px;">
+          <label>ประเภทเอกสาร</label>
+          <select id="doc-type-select" onchange="renderInvoice()">
+            <option value="TAX_INV">ใบเสร็จรับเงิน / ใบกำกับภาษี (เต็มรูป)</option>
+            <option value="ABB">ใบกำกับภาษีอย่างย่อ / ใบเสร็จรับเงิน</option>
+            <option value="REG">ใบลงทะเบียนผู้เข้าพัก (ร.ร.3 / ร.ร.4 / ตม.30)</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;min-width:160px;">
+          <label>การคิด VAT 7%</label>
+          <select id="doc-vat-select" onchange="renderInvoice()">
+            <option value="INCLUDE">รวม VAT 7% แล้ว</option>
+            <option value="NONE">ยังไม่จด VAT (บิลเงินสด/ใบเสร็จ)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="invoice-box" id="invoice-preview"></div>
+  </section>
+
+  <!-- 5. ROOMS & ROOM TYPES -->
+  <section id="view-rooms" class="view-section">
+    <div class="section-title">
+      <span>🛏️ ประเภทห้องพัก</span>
+      <button class="btn btn-teal" onclick="openRoomTypeModal()">+ เพิ่มประเภทห้องใหม่</button>
+    </div>
+    <div class="type-showcase" id="room-type-cards"></div>
+
+    <div class="card">
+      <div class="section-title">
+        <span id="rooms-table-title">🚪 รายการห้องพักทั้งหมด</span>
+        <button class="btn btn-teal" onclick="openAddRoomModal()">+ เพิ่มห้องพักใหม่</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>เลขห้อง</th>
+              <th>ชั้น</th>
+              <th>ประเภทห้อง</th>
+              <th>ราคาขายวันนี้</th>
+              <th>สถานะห้อง</th>
+              <th>ผู้เข้าพัก</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="rooms-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. PRICING & PROMOTIONS -->
+  <section id="view-pricing" class="view-section">
+    <div class="card">
+      <div class="section-title">
+        <span>💰 ราคาพื้นฐาน — ปรับราคาได้เองทันที</span>
+        <span style="font-size:11px;color:var(--muted);">อ้างอิงราคาจริง: จองตรง ~฿500–550 | Agoda ~฿607</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>รหัส</th>
+            <th>ชื่อประเภทห้อง</th>
+            <th>ราคาพื้นฐาน (จองตรง/คืน)</th>
+            <th>ราคาสุทธิหลังปรับโปรฯ</th>
+            <th>ราคาแนะนำบนเว็บจองออนไลน์ (+18%)</th>
+            <th>จัดการ</th>
+          </tr>
+        </thead>
+        <tbody id="pricing-base-body"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>🎉 โปรโมชั่นตามเทศกาล & ส่วนลด</span>
+        <button class="btn btn-gold" onclick="openPromoModal()">+ สร้างโปรโมชั่นใหม่</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ชื่อโปรโมชั่น / เทศกาล</th>
+              <th>ช่วงวันที่</th>
+              <th>การปรับราคา</th>
+              <th>สถานะ</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="promo-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal: Front Desk Check-in / Quick Charge -->
+<div class="modal-backdrop" id="checkin-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="ci-title">ห้อง 201</h3>
+      <button class="btn btn-gray btn-sm" onclick="closeModal('checkin-modal')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>ชื่อผู้เข้าพัก</label>
+        <input type="text" id="ci-guest">
+      </div>
+      <div class="form-group">
+        <label>สัญชาติ (ตม.30)</label>
+        <select id="ci-nation">
+          <option value="TH">ไทย - รายงาน ร.ร.3/4</option>
+          <option value="US">อเมริกัน - บังคับ ตม.30</option>
+          <option value="GB">อังกฤษ - บังคับ ตม.30</option>
+          <option value="CN">จีน - บังคับ ตม.30</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>เลขบัตร ปชช. / พาสปอร์ต</label>
+        <input type="text" id="ci-id" placeholder="เช่น 1-8601-XXXXX-XX-X">
+      </div>
+      <div class="form-group">
+        <label>สถานะความสะอาดห้อง</label>
+        <select id="ci-status">
+          <option value="CLEAN">สะอาดพร้อมเข้า</option>
+          <option value="DIRTY">รอทำความสะอาด</option>
+          <option value="CLEANING">กำลังทำ</option>
+          <option value="OOO">ปิดซ่อมชั่วคราว</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>สถานะการเข้าพัก</label>
+        <select id="ci-occ">
+          <option value="VACANT">ว่าง</option>
+          <option value="ARRIVING">รอเช็กอินวันนี้</option>
+          <option value="IN_HOUSE">กำลังพักอยู่</option>
+          <option value="DEPARTING">รอเช็กเอาต์</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>ยอดรวมค่าห้อง + ค่าเสริมห้องนี้</label>
+        <input type="text" id="ci-price" readonly style="background:#f1f5f9;font-weight:700;">
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-purple btn-sm" onclick="quickChargeFromRoomModal()">+ เพิ่มค่าอาหาร/ทัวร์/รถ</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-gray" onclick="closeModal('checkin-modal')">ยกเลิก</button>
+        <button class="btn btn-teal" onclick="saveCheckinModal()">บันทึก</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add Extra Charge -->
+<div class="modal-backdrop" id="charge-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>➕ เพิ่มค่าใช้จ่ายเสริมเข้าห้องพัก</h3>
+      <button class="btn btn-gray btn-sm" onclick="closeModal('charge-modal')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>เลขห้อง</label>
+        <select id="ch-room"></select>
+      </div>
+      <div class="form-group">
+        <label>หมวดหมู่</label>
+        <select id="ch-cat">
+          <option value="อาหาร">อาหาร</option>
+          <option value="เครื่องดื่ม">เครื่องดื่ม / มินิบาร์</option>
+          <option value="ทัวร์/ดำน้ำ">แพ็กเกจทัวร์ / เรือนำเที่ยว / ดำน้ำ</option>
+          <option value="เรียกรถ/รับส่ง">เรียกรถ / รับ-ส่งสนามบิน-สถานี</option>
+          <option value="ค่าปรับ/ชำรุด">ค่าปรับ / ของชำรุด / เช็กเอาต์ช้า</option>
+          <option value="บริการอื่นๆ">บริการอื่นๆ (ซักรีด / เตียงเสริม)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>ชื่อรายการ</label>
+      <input type="text" id="ch-name" placeholder="เช่น แพ็กเกจทัวร์ดำน้ำ / เที่ยวเกาะ (เต็มวัน) (เต็มวัน)">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>ราคาต่อหน่วย (บาท)</label>
+        <input type="number" id="ch-price" value="100">
+      </div>
+      <div class="form-group">
+        <label>จำนวน</label>
+        <input type="number" id="ch-qty" value="1" min="1">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>หมายเหตุ (เช่น ชื่อคนขับรถ / รอบเรือ / รายละเอียดของชำรุด)</label>
+      <input type="text" id="ch-note" placeholder="ระบุเพิ่มเติมถ้ามี">
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button class="btn btn-gray" onclick="closeModal('charge-modal')">ยกเลิก</button>
+      <button class="btn btn-purple" onclick="saveCharge()">บันทึกรายการ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add/Edit Room Type -->
+<div class="modal-backdrop" id="roomtype-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="rt-modal-title">เพิ่มประเภทห้องพัก</h3>
+      <button class="btn btn-gray btn-sm" onclick="closeModal('roomtype-modal')">✕</button>
+    </div>
+    <input type="hidden" id="rt-edit-id">
+    <div class="form-row">
+      <div class="form-group"><label>รหัสประเภท</label><input type="text" id="rt-code" placeholder="FAM"></div>
+      <div class="form-group"><label>ราคาพื้นฐาน/คืน (บาท)</label><input type="number" id="rt-price" placeholder="550"></div>
+    </div>
+    <div class="form-group"><label>ชื่อประเภทห้อง</label><input type="text" id="rt-name" placeholder="ห้องครอบครัว"></div>
+    <div class="form-row">
+      <div class="form-group"><label>ผู้เข้าพักสูงสุด (คน)</label><input type="number" id="rt-max" value="2"></div>
+      <div class="form-group">
+        <label>ธีมสีการ์ด</label>
+        <select id="rt-theme">
+          <option value="std">เขียวเทา (มาตรฐาน)</option>
+          <option value="dlx">ฟ้าทะเล (ดีลักซ์)</option>
+          <option value="suite">ทองอบอุ่น (สวีท)</option>
+          <option value="custom">ม่วง (พิเศษ)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label>รายละเอียด</label><textarea id="rt-desc" rows="2"></textarea></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button class="btn btn-gray" onclick="closeModal('roomtype-modal')">ยกเลิก</button>
+      <button class="btn btn-teal" onclick="saveRoomType()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add/Edit Room -->
+<div class="modal-backdrop" id="addroom-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="ar-modal-title">เพิ่มห้องพักใหม่</h3>
+      <button class="btn btn-gray btn-sm" onclick="closeModal('addroom-modal')">✕</button>
+    </div>
+    <input type="hidden" id="ar-orig-num">
+    <div class="form-row">
+      <div class="form-group"><label>เลขห้อง</label><input type="text" id="ar-num" placeholder="เช่น 312"></div>
+      <div class="form-group"><label>ชั้น</label><input type="number" id="ar-floor" value="1"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>ประเภทห้อง</label><select id="ar-type"></select></div>
+      <div class="form-group">
+        <label>สถานะเริ่มต้น</label>
+        <select id="ar-status">
+          <option value="CLEAN">สะอาดพร้อมเข้า</option>
+          <option value="DIRTY">รอทำความสะอาด</option>
+          <option value="OOO">ปิดซ่อมชั่วคราว</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button class="btn btn-gray" onclick="closeModal('addroom-modal')">ยกเลิก</button>
+      <button class="btn btn-teal" onclick="saveRoom()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add/Edit Promotion -->
+<div class="modal-backdrop" id="promo-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="pm-modal-title">สร้างโปรโมชั่น</h3>
+      <button class="btn btn-gray btn-sm" onclick="closeModal('promo-modal')">✕</button>
+    </div>
+    <input type="hidden" id="pm-edit-id">
+    <div class="form-group"><label>ชื่อโปรโมชั่น / เทศกาล</label><input type="text" id="pm-name"></div>
+    <div class="form-row">
+      <div class="form-group"><label>วันที่เริ่ม</label><input type="date" id="pm-start" value="2026-12-28"></div>
+      <div class="form-group"><label>วันที่สิ้นสุด</label><input type="date" id="pm-end" value="2027-01-03"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>ประเภท</label>
+        <select id="pm-kind">
+          <option value="PERCENT">เปอร์เซ็นต์ (%)</option>
+          <option value="FIXED">จำนวนเงิน (บาท/คืน)</option>
+        </select>
+      </div>
+      <div class="form-group"><label>ค่าที่ปรับ (ใส่ - เพื่อลด)</label><input type="number" id="pm-value" placeholder="20"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button class="btn btn-gray" onclick="closeModal('promo-modal')">ยกเลิก</button>
+      <button class="btn btn-gold" onclick="savePromo()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add/Edit Service Catalog Item -->
+<div class="modal-backdrop" id="catalog-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="cat-modal-title">เพิ่ม/แก้ไขรายการบริการเสริม</h3>
+      <button class="btn btn-gray btn-sm" onclick="closeModal('catalog-modal')">✕</button>
+    </div>
+    <input type="hidden" id="cat-edit-idx">
+    <div class="form-row">
+      <div class="form-group">
+        <label>หมวดหมู่</label>
+        <select id="cat-category">
+          <option value="อาหาร">อาหาร</option>
+          <option value="เครื่องดื่ม">เครื่องดื่ม / มินิบาร์</option>
+          <option value="ทัวร์/ดำน้ำ">ทัวร์/ดำน้ำ</option>
+          <option value="เรียกรถ/รับส่ง">เรียกรถ/รับส่ง</option>
+          <option value="บริการอื่นๆ">บริการอื่นๆ</option>
+          <option value="ค่าปรับ/ชำรุด">ค่าปรับ/ชำรุด</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>ราคาต่อหน่วย (บาท)</label>
+        <input type="number" id="cat-price" value="100" min="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>ชื่อรายการบริการ</label>
+      <input type="text" id="cat-name" placeholder="เช่น ชุดอาหารเช้าเพิ่ม (AB/Thai Set)">
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button class="btn btn-gray" onclick="closeModal('catalog-modal')">ยกเลิก</button>
+      <button class="btn btn-teal" onclick="saveCatalogItem()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const STORAGE_KEY = "servicedd_hotel_pms_demo_v1";
+  const STATUS_TH = { CLEAN: "สะอาดพร้อมเข้า", DIRTY: "รอทำความสะอาด", CLEANING: "กำลังทำ", OOO: "ปิดซ่อม" };
+
+  const SERVICE_CATALOG = [
+    { cat: "อาหาร", name: "ชุดอาหารเช้าเพิ่ม (AB/Thai Set)", price: 120 },
+    { cat: "อาหาร", name: "อาหารตามสั่ง (เสิร์ฟห้องพัก)", price: 80 },
+    { cat: "เครื่องดื่ม", name: "มินิบาร์: น้ำดื่ม/น้ำอัดลม/เบียร์", price: 60 },
+    { cat: "ทัวร์/ดำน้ำ", name: "แพ็กเกจทัวร์ดำน้ำ / เที่ยวเกาะ (เต็มวัน)", price: 1200 },
+    { cat: "ทัวร์/ดำน้ำ", name: "ตั๋วเรือโดยสาร (ไป-กลับ)", price: 1500 },
+    { cat: "เรียกรถ/รับส่ง", name: "รถรับ-ส่งสถานีขนส่ง / สถานีรถไฟ", price: 250 },
+    { cat: "เรียกรถ/รับส่ง", name: "รถรับ-ส่งสนามบิน", price: 500 },
+    { cat: "บริการอื่นๆ", name: "เตียงเสริม (รวมอาหารเช้า)", price: 300 },
+    { cat: "บริการอื่นๆ", name: "บริการซักรีด (ต่อชุด)", price: 80 },
+    { cat: "ค่าปรับ/ชำรุด", name: "ค่าปรับสูบบุหรี่ในห้องพัก", price: 2000 },
+    { cat: "ค่าปรับ/ชำรุด", name: "ค่าคีย์การ์ดสูญหาย", price: 300 },
+    { cat: "ค่าปรับ/ชำรุด", name: "เช็กเอาต์เกินเวลา (ต่อชั่วโมง)", price: 150 }
+  ];
+
+  function getDefaultState() {
+    const roomTypes = [
+      { id: "STD", code: "STD", name: "ห้องมาตรฐาน", basePrice: 500, maxGuests: 2, theme: "std", desc: "จองตรงคุ้มค่า ฟรี Wi-Fi ที่จอดรถฟรี แอร์ ตู้เย็น" },
+      { id: "DLX", code: "DLX", name: "ห้องดีลักซ์", basePrice: 650, maxGuests: 2, theme: "dlx", desc: "ห้องกว้างสบาย รวมอาหารเช้าและสิ่งอำนวยความสะดวกครบครัน" },
+      { id: "SUITE", code: "SUITE", name: "ห้องสวีทวิวสวน", basePrice: 950, maxGuests: 3, theme: "suite", desc: "ขนาด 24 ตร.ม. ระเบียงวิวสวน กาต้มน้ำร้อน ตู้เย็น" }
+    ];
+    const rooms = [];
+    const guests = ["คุณสมชาย ใจดี", "Mr. John Smith", "คุณนภา แสนสุข", "Ms. Sarah Lee", "คุณวิชัย รักษ์ไทย", "Mr. Wei Zhang", "คุณกานต์ วัฒนา"];
+    [{ floor: 1, count: 11, type: "STD" }, { floor: 2, count: 12, type: "DLX" }, { floor: 3, count: 8, type: "SUITE" }].forEach(p => {
+      for (let i = 1; i <= p.count; i++) {
+        const num = `${p.floor}${String(i).padStart(2, '0')}`;
+        let hk = "CLEAN", occ = i % 3 === 0 ? "VACANT" : "IN_HOUSE";
+        let guest = occ === "IN_HOUSE" ? guests[(p.floor * 2 + i) % guests.length] : "";
+        let nation = guest.includes("Mr.") || guest.includes("Ms.") ? "US" : "TH";
+        let urgent = false;
+        if (num === "201") { hk = "DIRTY"; occ = "ARRIVING"; guest = "Mr. John Smith (14:00)"; nation = "US"; urgent = true; }
+        if (num === "204") { hk = "DIRTY"; occ = "DEPARTING"; guest = "คุณสมชาย ใจดี"; nation = "TH"; }
+        if (num === "105") { hk = "DIRTY"; occ = "VACANT"; guest = ""; }
+        if (num === "302") { hk = "OOO"; occ = "VACANT"; guest = "แอร์เสีย (รอช่าง)"; }
+        rooms.push({ number: num, floor: p.floor, typeId: p.type, hkStatus: hk, occStatus: occ, guestName: guest, nationality: nation, idNo: nation === 'TH' ? '1-8601-00XXX-XX-1' : 'AA8942102', urgent });
+      }
+    });
+    const promotions = [
+      { id: "p1", name: "เทศกาลปีใหม่ 2570", start: "2026-12-28", end: "2027-01-03", kind: "PERCENT", value: 20, active: true },
+      { id: "p2", name: "เทศกาลสงกรานต์ 2570", start: "2027-04-11", end: "2027-04-16", kind: "PERCENT", value: 15, active: false }
+    ];
+    const extraCharges = [
+      { id: "c1", room: "201", time: "29/12/2026 09:15", cat: "ทัวร์/ดำน้ำ", name: "แพ็กเกจทัวร์ดำน้ำ / เที่ยวเกาะ (เต็มวัน)", price: 1200, qty: 2, note: "รอบเช้า 08:30 น. รถมารับหน้าโรงแรม" },
+      { id: "c2", room: "201", time: "29/12/2026 10:00", cat: "เรียกรถ/รับส่ง", name: "รถรับ-ส่งสนามบิน", price: 500, qty: 1, note: "นัดรับพรุ่งนี้ 13:00 น." },
+      { id: "c3", room: "102", time: "29/12/2026 08:30", cat: "อาหาร", name: "ชุดอาหารเช้าเพิ่ม (AB/Thai Set)", price: 120, qty: 1, note: "เพิ่มผู้ติดตาม" },
+      { id: "c4", room: "204", time: "29/12/2026 11:00", cat: "เครื่องดื่ม", name: "มินิบาร์: น้ำดื่ม/น้ำอัดลม/เบียร์", price: 60, qty: 2, note: "แม่บ้านตรวจตอนเช็กเอาต์" }
+    ];
+    return { roomTypes, rooms, promotions, extraCharges, serviceCatalog: JSON.parse(JSON.stringify(SERVICE_CATALOG)) };
+  }
+
+  let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || getDefaultState();
+  if (!state.serviceCatalog) { state.serviceCatalog = JSON.parse(JSON.stringify(SERVICE_CATALOG)); }
+  let activeRoomNum = null;
+
+  function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function resetDemo() {
+    if (!confirm("ต้องการรีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นหรือไม่?")) return;
+    state = getDefaultState(); saveState(); renderAll(); showToast("รีเซ็ตข้อมูลเรียบร้อย");
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+  function switchView(view) {
+    const map = { owner: 0, ops: 1, services: 2, docs: 3, rooms: 4, pricing: 5 };
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn')[map[view]].classList.add('active');
+    document.getElementById('view-' + view).classList.add('active');
+    if (view === 'docs') renderInvoice();
+  }
+  function getActivePromo() { return state.promotions.find(p => p.active) || null; }
+  function calcEffectivePrice(base) {
+    const p = getActivePromo(); if (!p) return base;
+    return p.kind === "PERCENT" ? Math.max(0, Math.round(base * (1 + p.value / 100))) : Math.max(0, base + Number(p.value));
+  }
+  function getTypeById(id) { return state.roomTypes.find(t => t.id === id) || state.roomTypes[0]; }
+  function getRoomExtraTotal(num) {
+    return state.extraCharges.filter(c => c.room === num).reduce((s, c) => s + (c.price * c.qty), 0);
+  }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  // Housekeeping & Check-in
+  function updateHK(roomNum, st) {
+    const r = state.rooms.find(x => x.number === roomNum); if (!r) return;
+    r.hkStatus = st;
+    if (st === 'OOO') r.guestName = "แจ้งซ่อม (ปิดห้องชั่วคราว)";
+    else if (st === 'CLEAN' && r.guestName.includes("แจ้งซ่อม")) r.guestName = "";
+    saveState(); renderAll(); showToast(`ห้อง ${roomNum} → ${STATUS_TH[st]}`);
+  }
+  function openCheckinModal(num) {
+    const r = state.rooms.find(x => x.number === num); if (!r) return;
+    activeRoomNum = num;
+    const t = getTypeById(r.typeId);
+    const roomPrice = calcEffectivePrice(t.basePrice);
+    const extra = getRoomExtraTotal(num);
+    document.getElementById('ci-title').textContent = `ห้อง ${r.number} (${t.name})`;
+    document.getElementById('ci-guest').value = r.guestName;
+    document.getElementById('ci-nation').value = r.nationality || 'TH';
+    document.getElementById('ci-id').value = r.idNo || '';
+    document.getElementById('ci-status').value = r.hkStatus;
+    document.getElementById('ci-occ').value = r.occStatus;
+    document.getElementById('ci-price').value = `ค่าห้อง ฿${roomPrice.toLocaleString()} + ค่าเสริม ฿${extra.toLocaleString()} = ฿${(roomPrice+extra).toLocaleString()}`;
+    document.getElementById('checkin-modal').classList.add('open');
+  }
+  function saveCheckinModal() {
+    const r = state.rooms.find(x => x.number === activeRoomNum); if (!r) return;
+    r.guestName = document.getElementById('ci-guest').value;
+    r.nationality = document.getElementById('ci-nation').value;
+    r.idNo = document.getElementById('ci-id').value;
+    r.hkStatus = document.getElementById('ci-status').value;
+    r.occStatus = document.getElementById('ci-occ').value;
+    saveState(); closeModal('checkin-modal'); renderAll(); showToast(`บันทึกห้อง ${r.number} แล้ว`);
+  }
+  function quickChargeFromRoomModal() {
+    closeModal('checkin-modal');
+    openAddChargeModal(activeRoomNum);
+  }
+
+  // Extra Charges
+  function openAddChargeModal(presetRoom = "", presetItem = null) {
+    const sel = document.getElementById('ch-room');
+    sel.innerHTML = state.rooms.map(r => `<option value="${r.number}" ${r.number === presetRoom ? 'selected' : ''}>ห้อง ${r.number} ${r.guestName ? '('+r.guestName+')' : ''}</option>`).join('');
+    document.getElementById('ch-cat').value = presetItem ? presetItem.cat : "อาหาร";
+    document.getElementById('ch-name').value = presetItem ? presetItem.name : "";
+    document.getElementById('ch-price').value = presetItem ? presetItem.price : 100;
+    document.getElementById('ch-qty').value = 1;
+    document.getElementById('ch-note').value = "";
+    document.getElementById('charge-modal').classList.add('open');
+  }
+  function saveCharge() {
+    const room = document.getElementById('ch-room').value;
+    const cat = document.getElementById('ch-cat').value;
+    const name = document.getElementById('ch-name').value.trim();
+    const price = Number(document.getElementById('ch-price').value) || 0;
+    const qty = Math.max(1, Number(document.getElementById('ch-qty').value) || 1);
+    const note = document.getElementById('ch-note').value.trim();
+    if (!name) { alert("กรุณากรอกชื่อรายการ"); return; }
+    state.extraCharges.unshift({ id: "c" + Date.now(), room, time: "29/12/2026 " + new Date().toTimeString().slice(0,5), cat, name, price, qty, note });
+    saveState(); closeModal('charge-modal'); renderAll();
+    showToast(`เพิ่ม "${name}" เข้าห้อง ${room} (฿${(price*qty).toLocaleString()})`);
+  }
+  function deleteCharge(id) {
+    if (!confirm("ลบรายการค่าใช้จ่ายนี้?")) return;
+    state.extraCharges = state.extraCharges.filter(c => c.id !== id);
+    saveState(); renderAll(); showToast("ลบรายการเรียบร้อย");
+  }
+
+  // Service Catalog CRUD (Add / Edit / Delete standard extra service items)
+  function openCatalogModal(idx = "") {
+    document.getElementById('cat-edit-idx').value = idx;
+    if (idx !== "") {
+      const item = state.serviceCatalog[Number(idx)];
+      document.getElementById('cat-modal-title').textContent = "แก้ไขรายการบริการเสริม";
+      document.getElementById('cat-category').value = item.cat;
+      document.getElementById('cat-name').value = item.name;
+      document.getElementById('cat-price').value = item.price;
+    } else {
+      document.getElementById('cat-modal-title').textContent = "เพิ่มรายการบริการเสริมใหม่";
+      document.getElementById('cat-category').value = "อาหาร";
+      document.getElementById('cat-name').value = "";
+      document.getElementById('cat-price').value = 100;
+    }
+    document.getElementById('catalog-modal').classList.add('open');
+  }
+  function saveCatalogItem() {
+    const idx = document.getElementById('cat-edit-idx').value;
+    const cat = document.getElementById('cat-category').value;
+    const name = document.getElementById('cat-name').value.trim();
+    const price = Math.max(0, Number(document.getElementById('cat-price').value) || 0);
+    if (!name) { alert("กรุณากรอกชื่อรายการบริการ"); return; }
+    if (idx !== "") {
+      state.serviceCatalog[Number(idx)] = { cat, name, price };
+      showToast(`แก้ไข "${name}" เรียบร้อย`);
+    } else {
+      state.serviceCatalog.push({ cat, name, price });
+      showToast(`เพิ่ม "${name}" เข้าแคตตาล็อกแล้ว`);
+    }
+    saveState(); closeModal('catalog-modal'); renderAll();
+  }
+  function deleteCatalogItem(idx) {
+    const item = state.serviceCatalog[idx];
+    if (!confirm(`ต้องการลบรายการ "${item.name}" ออกจากหน้าแคตตาล็อกหรือไม่?`)) return;
+    state.serviceCatalog.splice(idx, 1);
+    saveState(); renderAll(); showToast("ลบรายการบริการเรียบร้อย");
+  }
+
+  // Export CSV for Google Sheets
+  function exportCSV(type) {
+    let csv = "\uFEFF";
+    if (type === 'stays') {
+      csv += "เลขห้อง,ชั้น,ประเภท,ผู้เข้าพัก,สัญชาติ,เลขบัตร/พาสปอร์ต,สถานะห้อง,สถานะเข้าพัก,ค่าห้อง(บาท),ค่าใช้จ่ายเสริม(บาท),รวม(บาท)\n";
+      state.rooms.forEach(r => {
+        const t = getTypeById(r.typeId);
+        const rp = r.occStatus === 'IN_HOUSE' ? calcEffectivePrice(t.basePrice) : 0;
+        const ex = getRoomExtraTotal(r.number);
+        csv += `"${r.number}",${r.floor},"${t.name}","${r.guestName}","${r.nationality}","${r.idNo || ''}","${STATUS_TH[r.hkStatus]}","${r.occStatus}",${rp},${ex},${rp+ex}\n`;
+      });
+    } else {
+      csv += "วันที่เวลา,เลขห้อง,หมวดหมู่,รายการ,ราคาต่อหน่วย,จำนวน,รวมเงิน,หมายเหตุ\n";
+      state.extraCharges.forEach(c => {
+        csv += `"${c.time}","${c.room}","${c.cat}","${c.name}",${c.price},${c.qty},${c.price*c.qty},"${c.note}"\n`;
+      });
+    }
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = type === 'stays' ? 'hotel_stays_demo_20261229.csv' : 'hotel_extra_charges_demo_20261229.csv';
+    a.click();
+    showToast("ดาวน์โหลด CSV เรียบร้อย — นำเข้า Google Sheets ได้ทันที");
+  }
+
+  // Invoice / Receipt / Registration Card Renderer
+  function renderInvoice() {
+    const sel = document.getElementById('doc-room-select');
+    const prev = sel.value || "201";
+    sel.innerHTML = state.rooms.map(r => `<option value="${r.number}" ${r.number === prev ? 'selected' : ''}>ห้อง ${r.number} — ${r.guestName || 'ว่าง'}</option>`).join('');
+    const num = sel.value || "201";
+    const r = state.rooms.find(x => x.number === num) || state.rooms[0];
+    const t = getTypeById(r.typeId);
+    const docType = document.getElementById('doc-type-select').value;
+    const vatMode = document.getElementById('doc-vat-select').value;
+    const roomPrice = calcEffectivePrice(t.basePrice);
+    const charges = state.extraCharges.filter(c => c.room === r.number);
+    const extraSum = charges.reduce((s, c) => s + c.price * c.qty, 0);
+    const grand = roomPrice + extraSum;
+    const beforeVat = vatMode === 'INCLUDE' ? (grand / 1.07) : grand;
+    const vatAmt = vatMode === 'INCLUDE' ? (grand - beforeVat) : 0;
+
+    if (docType === 'REG') {
+      document.getElementById('invoice-preview').innerHTML = `
+        <div class="inv-head">
+          <div>
+            <h2>ใบลงทะเบียนผู้เข้าพัก (ร.ร.3 / ร.ร.4 / ตม.30)</h2>
+            <div><strong>Demo Resort & Hotel</strong></div>
+            <div style="font-size:12px;color:#475569;">99/9 ถนนตัวอย่าง ต.เมือง อ.เมือง จ.ชุมพร 86000 • โทร. 0XX-XXX-XXXX</div>
+          </div>
+          <div style="text-align:right;font-size:12px;">
+            <div><strong>ห้องพัก:</strong> ${r.number} (${t.name})</div>
+            <div><strong>วันที่เข้าพัก:</strong> 29 ธ.ค. 2026</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;margin-bottom:16px;">
+          <div><strong>ชื่อ-นามสกุล:</strong> ${r.guestName || '........................................'}</div>
+          <div><strong>สัญชาติ:</strong> ${r.nationality === 'TH' ? 'ไทย (ลง ร.ร.3/ร.ร.4)' : r.nationality + ' (บังคับแจ้ง ตม.30 ภายใน 24 ชม.)'}</div>
+          <div><strong>เลขบัตร ปชช./พาสปอร์ต:</strong> ${r.idNo || '........................................'}</div>
+          <div><strong>ประเภทห้อง/ราคา:</strong> ${t.name} (฿${roomPrice.toLocaleString()}/คืน)</div>
+        </div>
+        <div style="font-size:11px;color:#475569;border:1px solid #e2e8f0;padding:10px;border-radius:6px;margin-bottom:16px;">
+          <strong>ข้อตกลงและคุ้มครองข้อมูลส่วนบุคคล (PDPA):</strong> โรงแรมจัดเก็บข้อมูลส่วนบุคคลเพื่อปฏิบัติตาม พ.ร.บ.โรงแรม (ร.ร.3/4) และ พ.ร.บ.คนเข้าเมือง (ตม.30) เท่านั้น ผู้เข้าพักยินยอมปฏิบัติตามระเบียบของโรงแรม (ห้ามสูบบุหรี่ในห้องพัก ค่าปรับ 2,000 บาท)
+        </div>
+        <div class="inv-sign">
+          <div>___________________________<br>ลายมือชื่อผู้เข้าพัก</div>
+          <div>___________________________<br>พนักงานต้อนรับ</div>
+        </div>
+      `;
+      return;
+    }
+
+    const title = docType === 'TAX_INV' ? 'ใบเสร็จรับเงิน / ใบกำกับภาษี (เต็มรูป)' : 'ใบกำกับภาษีอย่างย่อ / ใบเสร็จรับเงิน';
+    document.getElementById('invoice-preview').innerHTML = `
+      <div class="inv-head">
+        <div>
+          <h2>${title}</h2>
+          <div><strong>โรงแรมตัวอย่าง (Demo Resort & Hotel)</strong></div>
+          <div style="font-size:12px;color:#475569;">99/9 ถนนตัวอย่าง ต.เมือง อ.เมือง จ.ชุมพร 86000 • โทร. 0XX-XXX-XXXX</div>
+          <div style="font-size:12px;color:#475569;">เลขประจำตัวผู้เสียภาษี: 0-8655-XXXXX-XX-X (ตัวอย่าง)</div>
+        </div>
+        <div style="text-align:right;font-size:12px;">
+          <div><strong>เลขที่เอกสาร:</strong> INV-202612-${r.number}</div>
+          <div><strong>วันที่:</strong> 29 ธ.ค. 2026</div>
+          <div><strong>ห้องพัก:</strong> ${r.number}</div>
+        </div>
+      </div>
+      <div style="margin-bottom:12px;font-size:13px;">
+        <strong>นามลูกค้า:</strong> ${r.guestName || 'ลูกค้าทั่วไป'} &nbsp;|&nbsp;
+        <strong>สัญชาติ:</strong> ${r.nationality || 'TH'}
+      </div>
+      <table>
+        <thead>
+          <tr><th>ลำดับ</th><th>รายการ</th><th>หมวดหมู่</th><th style="text-align:right;">ราคา/หน่วย</th><th style="text-align:center;">จำนวน</th><th style="text-align:right;">รวมเงิน (บาท)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>ค่าห้องพัก ${t.name} (ห้อง ${r.number})</td><td>ค่าห้องพัก</td><td style="text-align:right;">${roomPrice.toLocaleString()}</td><td style="text-align:center;">1</td><td style="text-align:right;">${roomPrice.toLocaleString()}</td></tr>
+          ${charges.map((c, idx) => `
+            <tr><td>${idx+2}</td><td>${c.name}</td><td>${c.cat}</td><td style="text-align:right;">${c.price.toLocaleString()}</td><td style="text-align:center;">${c.qty}</td><td style="text-align:right;">${(c.price*c.qty).toLocaleString()}</td></tr>
+          `).join('')}
+        </tbody>
+      </table>
+      <div class="inv-total-box">
+        ${vatMode === 'INCLUDE' ? `
+          <div>มูลค่าก่อนภาษีมูลค่าเพิ่ม: ฿${beforeVat.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+          <div>ภาษีมูลค่าเพิ่ม (VAT 7%): ฿${vatAmt.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+        ` : `<div><em>(ราคานี้ไม่มีภาษีมูลค่าเพิ่ม VAT)</em></div>`}
+        <div style="font-size:17px;font-weight:800;color:var(--teal);margin-top:4px;">ยอดรวมสุทธิ: ฿${grand.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+      </div>
+      <div class="inv-sign">
+        <div>___________________________<br>ผู้รับเงิน / พนักงานบัญชี</div>
+        <div>___________________________<br>ผู้จ่ายเงิน / แขกผู้เข้าพัก</div>
+      </div>
+    `;
+  }
+
+  // Room Types / Rooms / Promo CRUD
+  function openRoomTypeModal(id = "") {
+    document.getElementById('rt-edit-id').value = id;
+    if (id) {
+      const t = state.roomTypes.find(x => x.id === id);
+      document.getElementById('rt-modal-title').textContent = "แก้ไขประเภทห้องพัก";
+      document.getElementById('rt-code').value = t.code;
+      document.getElementById('rt-name').value = t.name;
+      document.getElementById('rt-price').value = t.basePrice;
+      document.getElementById('rt-max').value = t.maxGuests;
+      document.getElementById('rt-theme').value = t.theme;
+      document.getElementById('rt-desc').value = t.desc || "";
+    } else {
+      document.getElementById('rt-modal-title').textContent = "เพิ่มประเภทห้องพักใหม่";
+      document.getElementById('rt-code').value = ""; document.getElementById('rt-name').value = "";
+      document.getElementById('rt-price').value = 550; document.getElementById('rt-max').value = 2;
+      document.getElementById('rt-theme').value = "custom"; document.getElementById('rt-desc').value = "";
+    }
+    document.getElementById('roomtype-modal').classList.add('open');
+  }
+  function saveRoomType() {
+    const editId = document.getElementById('rt-edit-id').value;
+    const code = document.getElementById('rt-code').value.trim().toUpperCase();
+    const name = document.getElementById('rt-name').value.trim();
+    const basePrice = Number(document.getElementById('rt-price').value) || 500;
+    const maxGuests = Number(document.getElementById('rt-max').value) || 2;
+    const theme = document.getElementById('rt-theme').value;
+    const desc = document.getElementById('rt-desc').value.trim();
+    if (!code || !name) return alert("กรุณากรอกรหัสและชื่อ");
+    if (editId) Object.assign(state.roomTypes.find(x => x.id === editId), { code, name, basePrice, maxGuests, theme, desc });
+    else state.roomTypes.push({ id: code + "_" + Date.now().toString().slice(-3), code, name, basePrice, maxGuests, theme, desc });
+    saveState(); closeModal('roomtype-modal'); renderAll(); showToast("บันทึกประเภทห้องแล้ว");
+  }
+  function deleteRoomType(id) {
+    if (state.rooms.some(r => r.typeId === id)) return alert("ยังมีห้องพักใช้ประเภทนี้อยู่");
+    if (!confirm("ยืนยันลบ?")) return;
+    state.roomTypes = state.roomTypes.filter(x => x.id !== id); saveState(); renderAll();
+  }
+  function openAddRoomModal(origNum = "") {
+    document.getElementById('ar-type').innerHTML = state.roomTypes.map(t => `<option value="${t.id}">${t.code} - ${t.name}</option>`).join('');
+    document.getElementById('ar-orig-num').value = origNum;
+    if (origNum) {
+      const r = state.rooms.find(x => x.number === origNum);
+      document.getElementById('ar-num').value = r.number; document.getElementById('ar-floor').value = r.floor;
+      document.getElementById('ar-type').value = r.typeId; document.getElementById('ar-status').value = r.hkStatus;
+    } else {
+      document.getElementById('ar-num').value = ""; document.getElementById('ar-floor').value = 1; document.getElementById('ar-status').value = "CLEAN";
+    }
+    document.getElementById('addroom-modal').classList.add('open');
+  }
+  function saveRoom() {
+    const origNum = document.getElementById('ar-orig-num').value;
+    const num = document.getElementById('ar-num').value.trim();
+    const floor = Number(document.getElementById('ar-floor').value) || 1;
+    const typeId = document.getElementById('ar-type').value;
+    const hkStatus = document.getElementById('ar-status').value;
+    if (!num) return alert("กรุณากรอกเลขห้อง");
+    if (origNum) Object.assign(state.rooms.find(x => x.number === origNum), { number: num, floor, typeId, hkStatus });
+    else state.rooms.push({ number: num, floor, typeId, hkStatus, occStatus: "VACANT", guestName: "", nationality: "TH", idNo: "", urgent: false });
+    saveState(); closeModal('addroom-modal'); renderAll(); showToast("บันทึกห้องพักแล้ว");
+  }
+  function deleteRoom(num) {
+    if (!confirm(`ลบห้อง ${num}?`)) return;
+    state.rooms = state.rooms.filter(x => x.number !== num); saveState(); renderAll();
+  }
+  function quickUpdateBasePrice(id, val) {
+    state.roomTypes.find(x => x.id === id).basePrice = Math.max(0, Number(val) || 0);
+    saveState(); renderAll(); showToast("อัปเดตราคาพื้นฐานแล้ว");
+  }
+  function openPromoModal(id = "") {
+    document.getElementById('pm-edit-id').value = id;
+    if (id) {
+      const p = state.promotions.find(x => x.id === id);
+      document.getElementById('pm-name').value = p.name; document.getElementById('pm-start').value = p.start;
+      document.getElementById('pm-end').value = p.end; document.getElementById('pm-kind').value = p.kind; document.getElementById('pm-value').value = p.value;
+    } else {
+      document.getElementById('pm-name').value = ""; document.getElementById('pm-kind').value = "PERCENT"; document.getElementById('pm-value').value = 15;
+    }
+    document.getElementById('promo-modal').classList.add('open');
+  }
+  function savePromo() {
+    const editId = document.getElementById('pm-edit-id').value;
+    const name = document.getElementById('pm-name').value.trim();
+    const start = document.getElementById('pm-start').value, end = document.getElementById('pm-end').value;
+    const kind = document.getElementById('pm-kind').value, value = Number(document.getElementById('pm-value').value) || 0;
+    if (!name) return alert("กรุณากรอกชื่อโปรโมชั่น");
+    if (editId) Object.assign(state.promotions.find(x => x.id === editId), { name, start, end, kind, value });
+    else state.promotions.push({ id: "p" + Date.now(), name, start, end, kind, value, active: false });
+    saveState(); closeModal('promo-modal'); renderAll();
+  }
+  function togglePromo(id) {
+    const t = state.promotions.find(x => x.id === id), next = !t.active;
+    state.promotions.forEach(p => p.active = false);
+    if (next) t.active = true;
+    saveState(); renderAll();
+  }
+  function deletePromo(id) {
+    if (!confirm("ลบโปรโมชั่นนี้?")) return;
+    state.promotions = state.promotions.filter(x => x.id !== id); saveState(); renderAll();
+  }
+
+  function renderAll() {
+    const promo = getActivePromo();
+    document.getElementById('hero-promo-badge').textContent = promo
+      ? `${promo.name} (${promo.value > 0 ? '+' : ''}${promo.value}${promo.kind === 'PERCENT' ? '%' : '฿'})` : "ราคาปกติ";
+
+    const total = state.rooms.length;
+    const oooCount = state.rooms.filter(r => r.hkStatus === 'OOO').length;
+    const cleanCount = state.rooms.filter(r => r.hkStatus === 'CLEAN').length;
+    const dirtyCount = state.rooms.filter(r => r.hkStatus === 'DIRTY').length;
+    const arrCount = state.rooms.filter(r => r.occStatus === 'ARRIVING').length;
+    const inHouse = state.rooms.filter(r => r.occStatus === 'IN_HOUSE');
+    const sellable = Math.max(1, total - oooCount);
+    const roomRev = inHouse.reduce((s, r) => s + calcEffectivePrice(getTypeById(r.typeId).basePrice), 0);
+    const extraRev = state.extraCharges.reduce((s, c) => s + c.price * c.qty, 0);
+
+    document.getElementById('owner-occ').textContent = Math.round((inHouse.length / sellable) * 100) + "%";
+    document.getElementById('owner-occ-sub').textContent = `${inHouse.length} / ${sellable} ห้องที่พร้อมขาย (รวม ${total} ห้อง)`;
+    document.getElementById('owner-rev-room').textContent = "฿" + roomRev.toLocaleString();
+    document.getElementById('owner-rev-extra').textContent = "฿" + extraRev.toLocaleString();
+    document.getElementById('owner-extra-count').textContent = `${state.extraCharges.length} รายการ (ทัวร์/อาหาร/รถ/ค่าปรับ)`;
+    document.getElementById('owner-rev-total').textContent = "฿" + (roomRev + extraRev).toLocaleString();
+    document.getElementById('owner-ooo-badge').textContent = `ห้องปิดซ่อม: ${oooCount} ห้อง`;
+    document.getElementById('chart-today-val').textContent = ((roomRev + extraRev) / 1000).toFixed(1) + "k";
+
+    const oooRooms = state.rooms.filter(r => r.hkStatus === 'OOO').map(r => r.number).join(', ');
+    document.getElementById('owner-alerts').innerHTML = `
+      <div class="alert-item alert-red"><span>🔴</span><div><strong>ห้องปิดซ่อม (${oooCount}):</strong> ${oooRooms || 'ไม่มี'} — ถูกตัดออกจากจำนวนห้องขายอัตโนมัติ</div></div>
+      <div class="alert-item alert-amber"><span>⚠️</span><div><strong>รอส่งรายงาน ตม.30:</strong> แขกต่างชาติ ${state.rooms.filter(r => r.nationality !== 'TH' && r.occStatus !== 'VACANT').length} ราย</div></div>
+      <div class="alert-item alert-blue"><span>🧹</span><div><strong>แม่บ้าน:</strong> ห้องรอทำความสะอาด ${dirtyCount} ห้อง</div></div>
+    `;
+
+    // Extra breakdown
+    const catTotals = {};
+    state.extraCharges.forEach(c => { catTotals[c.cat] = (catTotals[c.cat] || 0) + c.price * c.qty; });
+    document.getElementById('owner-extra-breakdown').innerHTML = Object.entries(catTotals).length
+      ? Object.entries(catTotals).map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f1f5f9;"><span>${k}</span><strong>฿${v.toLocaleString()}</strong></div>`).join('')
+      : "ยังไม่มีรายการเสริม";
+
+    // Ops
+    document.getElementById('op-arr').textContent = arrCount;
+    document.getElementById('op-clean').textContent = cleanCount;
+    document.getElementById('op-dirty').textContent = dirtyCount;
+    document.getElementById('op-ooo').textContent = oooCount;
+    document.getElementById('rack-title').textContent = `🏨 ผังสถานะห้องพัก (${total} ห้อง)`;
+    document.getElementById('rooms-table-title').textContent = `🚪 รายการห้องพักทั้งหมด (${total} ห้อง)`;
+
+    const floors = [...new Set(state.rooms.map(r => r.floor))].sort((a,b) => a - b);
+    document.getElementById('room-rack').innerHTML = floors.map(f => `
+      <div class="floor-block">
+        <div class="floor-label">ชั้น ${f}</div>
+        <div class="room-grid">
+          ${state.rooms.filter(r => r.floor === f).sort((a,b) => a.number.localeCompare(b.number)).map(r => {
+            const t = getTypeById(r.typeId), ex = getRoomExtraTotal(r.number);
+            return `
+              <div class="room-card status-${r.hkStatus}" onclick="openCheckinModal('${r.number}')">
+                <div class="room-num"><span>${r.number}</span><span class="room-type">${t.code}</span></div>
+                <div class="room-status">${STATUS_TH[r.hkStatus]}${r.urgent ? ' [ด่วน]' : ''}</div>
+                ${ex > 0 ? `<div class="room-extra">+เสริม ฿${ex.toLocaleString()}</div>` : ''}
+                <div class="room-guest">${r.guestName || 'ว่าง'}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    const hkList = state.rooms.filter(r => r.hkStatus !== 'CLEAN' || r.urgent).slice(0, 6);
+    document.getElementById('hk-tasks').innerHTML = hkList.map(r => `
+      <div class="task-card ${r.urgent ? 'urgent' : ''}">
+        <div class="task-head"><strong>ห้อง ${r.number}</strong><span class="task-badge status-${r.hkStatus}">${STATUS_TH[r.hkStatus]}</span></div>
+        <div style="font-size:11px;color:var(--muted);">${r.urgent ? '⚠️ ด่วน: แขกเข้า 14:00 น.' : (r.guestName || 'ห้องว่างรอตรวจ')}</div>
+        <div class="task-actions">
+          <button class="btn btn-sm btn-blue" style="flex:1;" onclick="updateHK('${r.number}','CLEANING')">เริ่มทำ</button>
+          <button class="btn btn-sm btn-green" style="flex:1;" onclick="updateHK('${r.number}','CLEAN')">เสร็จแล้ว</button>
+          <button class="btn btn-sm btn-red" style="flex:1;" onclick="updateHK('${r.number}','OOO')">แจ้งซ่อม</button>
+        </div>
+      </div>
+    `).join('');
+
+    // Service Catalog
+    document.getElementById('service-catalog-grid').innerHTML = state.serviceCatalog.map((item, idx) => `
+      <div class="service-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:4px;">
+            <div class="service-cat">${item.cat}</div>
+            <div style="display:flex;gap:3px;">
+              <button class="btn btn-sm btn-outline" style="padding:2px 6px;font-size:10px;" onclick="openCatalogModal(${idx})" title="แก้ไขราคา/ชื่อ">แก้ไข</button>
+              <button class="btn btn-sm btn-red" style="padding:2px 6px;font-size:10px;" onclick="deleteCatalogItem(${idx})" title="ลบรายการ">ลบ</button>
+            </div>
+          </div>
+          <div class="service-name" style="margin-top:4px;">${item.name}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+          <span class="service-price">฿${item.price.toLocaleString()}</span>
+          <button class="btn btn-sm btn-teal" onclick="openAddChargeModal('201', state.serviceCatalog[${idx}])">+ ลงบิลห้อง</button>
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('folio-grand-total').textContent = `รวมทั้งหมด: ฿${extraRev.toLocaleString()}`;
+    document.getElementById('charges-table-body').innerHTML = state.extraCharges.map(c => `
+      <tr>
+        <td>${c.time}</td>
+        <td><strong>${c.room}</strong></td>
+        <td><span class="pill pill-purple">${c.cat}</span></td>
+        <td>${c.name}</td>
+        <td>${c.qty}</td>
+        <td><strong>฿${(c.price*c.qty).toLocaleString()}</strong></td>
+        <td>${c.note || '-'}</td>
+        <td><button class="btn btn-sm btn-red" onclick="deleteCharge('${c.id}')">ลบ</button></td>
+      </tr>
+    `).join('');
+
+    // Room Types & Rooms Table
+    document.getElementById('room-type-cards').innerHTML = state.roomTypes.map(t => `
+      <div class="type-card">
+        <div class="type-visual ${t.theme}">
+          <div style="display:flex;justify-content:space-between;"><span style="font-size:11px;font-weight:700;">${t.code}</span><span style="font-size:11px;">${state.rooms.filter(r => r.typeId === t.id).length} ห้อง</span></div>
+          <div style="font-size:17px;font-weight:800;">${t.name}</div>
+        </div>
+        <div class="type-body">
+          <div style="font-size:11px;color:var(--muted);min-height:30px;">${t.desc || '-'}</div>
+          <div style="font-size:18px;font-weight:800;color:var(--teal);margin:6px 0;">฿${calcEffectivePrice(t.basePrice).toLocaleString()} <span style="font-size:11px;color:var(--muted);font-weight:400;">/คืน</span></div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-outline" style="flex:1;" onclick="openRoomTypeModal('${t.id}')">แก้ไข</button>
+            <button class="btn btn-sm btn-red" onclick="deleteRoomType('${t.id}')">ลบ</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('rooms-table-body').innerHTML = [...state.rooms].sort((a,b) => a.number.localeCompare(b.number)).map(r => {
+      const t = getTypeById(r.typeId);
+      return `<tr><td><strong>${r.number}</strong></td><td>ชั้น ${r.floor}</td><td>${t.name}</td><td>฿${calcEffectivePrice(t.basePrice).toLocaleString()}</td><td><span class="pill status-${r.hkStatus}">${STATUS_TH[r.hkStatus]}</span></td><td>${r.guestName || '-'}</td><td><button class="btn btn-sm btn-outline" onclick="openAddRoomModal('${r.number}')">แก้ไข</button> <button class="btn btn-sm btn-red" onclick="deleteRoom('${r.number}')">ลบ</button></td></tr>`;
+    }).join('');
+
+    document.getElementById('pricing-base-body').innerHTML = state.roomTypes.map(t => {
+      const eff = calcEffectivePrice(t.basePrice);
+      return `<tr><td><strong>${t.code}</strong></td><td>${t.name}</td><td><input type="number" value="${t.basePrice}" style="width:90px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;" onchange="quickUpdateBasePrice('${t.id}', this.value)"></td><td><strong style="color:var(--teal);">฿${eff.toLocaleString()}</strong></td><td>฿${Math.round(eff*1.18).toLocaleString()}</td><td><button class="btn btn-sm btn-outline" onclick="openRoomTypeModal('${t.id}')">แก้ไข</button></td></tr>`;
+    }).join('');
+
+    document.getElementById('promo-table-body').innerHTML = state.promotions.map(p => `
+      <tr><td><strong>${p.name}</strong></td><td>${p.start} ถึง ${p.end}</td><td><span class="pill pill-gold">${p.value > 0 ? '+' : ''}${p.value}${p.kind === 'PERCENT' ? '%' : ' บาท'}</span></td><td><span class="pill ${p.active ? 'pill-green' : 'pill-gray'}">${p.active ? 'กำลังใช้งาน' : 'ปิดอยู่'}</span></td><td><button class="btn btn-sm ${p.active ? 'btn-gray' : 'btn-green'}" onclick="togglePromo('${p.id}')">${p.active ? 'ปิด' : 'เปิด'}</button> <button class="btn btn-sm btn-outline" onclick="openPromoModal('${p.id}')">แก้ไข</button> <button class="btn btn-sm btn-red" onclick="deletePromo('${p.id}')">ลบ</button></td></tr>
+    `).join('');
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
